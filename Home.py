@@ -43,9 +43,8 @@ df = load_data()
 
 st.title("Rail Transport Infrastructure")
 st.write(
-    "Датасет про проєкти рейкового транспорту (метро, трамвай, приміські лінії) "
-    f"у {df['Country'].nunique()} країнах. Усього {len(df)} проєктів. "
-    "Для простоти далі називаю їх залізницями."
+    f"У датасеті {len(df)} проєктів рейкового транспорту (метро, трамваї, приміські лінії) "
+    f"з {df['Country'].nunique()} країн. Для простоти я називаю їх залізницями."
 )
 
 # ---------- Сайдбар: фільтри для другої вкладки ----------
@@ -68,7 +67,7 @@ tab1, tab2 = st.tabs(["Огляд датасету", "Залізниці за ф
 
 # ---------- Вкладка 1 ----------
 with tab1:
-    st.write("Хочеш побачити весь датафрейм? Натисни кнопку нижче.")
+    st.write("Щоб переглянути весь датафрейм, натисніть кнопку нижче.")
 
     # Кнопка сама по собі "натиснута" лише один перезапуск сторінки.
     # Тому запам'ятовуємо стан у session_state, щоб таблиця не зникала,
@@ -89,7 +88,7 @@ with tab1:
         shown = df[df["End Year"].between(year_from, year_to)]
         st.write(
             f"Показано {len(shown)} з {len(df)} залізниць. "
-            f"У {df['End Year'].isna().sum()} рік завершення невідомий, тому слайдер їх не показує."
+            f"Ще в {df['End Year'].isna().sum()} залізниць рік завершення невідомий, тому їх у таблиці немає."
         )
         st.dataframe(shown, width="stretch")
 
@@ -108,10 +107,12 @@ with tab1:
         title="Кількість залізниць за середовищем розташування, шт.",
     )
     fig.update_traces(textinfo="label+value+percent")
+    fig.update_layout(separators=", ")  # десяткова кома, як прийнято в українській
     st.plotly_chart(fig, width="stretch")
     st.write(
-        "Більшість проєктів у датасеті міські: це метро, трамваї та легке метро всередині міста. "
-        "Приміських і міжміських ліній значно менше."
+        f"Міських залізниць {env_counts.iloc[0, 1]} з {len(df)}, тобто майже 9 з 10. "
+        "Це метро і трамваї всередині міст. Приміських і міжміських ліній лише "
+        f"{env_counts.iloc[1, 1]}."
     )
 
 # ---------- Вкладка 2 ----------
@@ -148,5 +149,6 @@ with tab2:
             c1, c2, c3, c4 = st.columns(4)
             c1.write(row["Project title"])
             c2.write(f"{row['Country']}, {row['City']}")
-            c3.write(f"{row['Length (Miles)']:.2f} миль ({row['Length (Miles)'] * 1.609:.2f} км)")
-            c4.write(f"{row['CPI adjusted (mil GBP)']:,} млн £".replace(",", " "))
+            miles = row["Length (Miles)"]
+            c3.write(f"{miles:.2f} ({miles * 1.609:.2f})".replace(".", ","))
+            c4.write(f"{row['CPI adjusted (mil GBP)']:,}".replace(",", " "))
